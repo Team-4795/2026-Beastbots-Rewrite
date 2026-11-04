@@ -89,7 +89,7 @@ public class RobotContainer {
     autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
 
     // Configure the button bindings
-    configureButtonBindings();
+    configureButtonBindings(shooter);
   }
 
   /**
@@ -97,42 +97,45 @@ public class RobotContainer {
    * instantiating a {@link GenericHID} or one of its subclasses ({@link
    * edu.wpi.first.wpilibj.Joystick} or {@link XboxController}), and then passing it to a {@link
    * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
-   */
-  private void configureButtonBindings() {
-    // Default command, normal field-relative drive
-    drive.setDefaultCommand(
-        DriveCommands.joystickDrive(
-            drive,
-            () -> -m_driverController.getLeftY(),
-            () -> -m_driverController.getLeftX(),
-            () -> -m_driverController.getRightX()));
-
-    // Lock to 0° when A button is held
-    m_driverController
-        .a()
-        .whileTrue(
-            DriveCommands.joystickDriveAtAngle(
-                drive,
-                () -> -m_driverController.getLeftY(),
-                () -> -m_driverController.getLeftX(),
-                () -> Rotation2d.kZero));
-
-    // Switch to X pattern when X button is pressed
-    m_driverController.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
-
-    // Reset gyro to 0° when B button is pressed
-    m_driverController
-        .b()
-        .onTrue(
-            Commands.runOnce(
-                    () ->
-                        drive.setPose(
-                            new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
-                    drive)
-                .ignoringDisable(true));
-
-    m_operatorController.rightTrigger().whileTrue(Commands.run(() -> shooter.setVoltage(12)));
-    m_operatorController.a().onTrue(Commands.runOnce(() -> shooter.setVoltage(-12)));
+      * @param indexer 
+      */
+     private void configureButtonBindings(Shooter indexer) {
+       // Default command, normal field-relative drive
+       drive.setDefaultCommand(
+           DriveCommands.joystickDrive(
+               drive,
+               () -> -m_driverController.getLeftY(),
+               () -> -m_driverController.getLeftX(),
+               () -> -m_driverController.getRightX()));
+   
+       // Lock to 0° when A button is held
+       m_driverController
+           .a()
+           .whileTrue(
+               DriveCommands.joystickDriveAtAngle(
+                   drive,
+                   () -> -m_driverController.getLeftY(),
+                   () -> -m_driverController.getLeftX(),
+                   () -> Rotation2d.kZero));
+   
+       // Switch to X pattern when X button is pressed
+       m_driverController.x().onTrue(Commands.runOnce(drive::stopWithX, drive));
+       
+       // Reset gyro to 0° when B button is pressed
+       m_driverController
+           .b()
+           .onTrue(
+               Commands.runOnce(
+                       () ->
+                           drive.setPose(
+                               new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
+                       drive)
+                   .ignoringDisable(true));
+   
+       m_driverController.rightTrigger().whileTrue(Commands.run(() -> shooter.setVoltage(6)));
+       m_driverController.rightBumper().whileTrue(Commands.run(() -> shooter.setVoltage(-6)));
+       m_operatorController.rightTrigger().whileTrue(Commands.run(() -> indexer.setVoltage(6)));
+       m_operatorController.rightBumper().whileTrue(Commands.run(() -> indexer.setVoltage(-6)));
   }
 
   /**
